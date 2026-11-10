@@ -209,3 +209,6 @@ consultation/
 .DS_Store
 
 .misc/
+
+# Branch authors mapping (secret, per-clone)
+.authors.yml

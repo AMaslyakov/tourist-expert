@@ -1,0 +1,4 @@
+# Шаблон .authors.yml — скопировать в .authors.yml и заполнить реальные имена.
+# .authors.yml игнорируется гитом и не коммитится.
+feature/your-branch-1: {name: "NAME-1", email: "email-1@example.com"}
+feature/your-branch-2: {name: "NAME-2", email: "email-2@example.com"}
