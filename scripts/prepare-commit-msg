@@ -1,0 +1,65 @@
+#!/bin/sh
+# Хук branch-authors: запрещает мерж агентской ветки research в другие ветки.
+# Тип хука — prepare-commit-msg: он вызывается ПОСЛЕ создания .git/MERGE_MSG
+# (в отличие от pre-merge-commit, где MERGE_MSG ещё не существует).
+# Режим: только блокировка (exit 1), без автоподмены и автофиксов.
+#
+# Версионированный шаблон. Установка локального хука:
+#   cp scripts/prepare-commit-msg .git/hooks/prepare-commit-msg && chmod +x .git/hooks/prepare-commit-msg
+#
+# Покрывает: git merge research (merge-коммит), включая git merge -m "свой текст".
+# Источник определяется по .git/MERGE_HEAD (SHA вливаемых коммитов), а НЕ по
+# тексту сообщения — кастомное -m сообщение проверку НЕ обходит.
+# НЕ покрывает fast-forward мерж (без merge-коммита хук не вызывается).
+# НЕ покрывает ручной `git commit` после обрыва автокоммита (MERGE_HEAD жив) —
+# для этого ставится парный хук scripts/pre-commit.
+#
+# Вызов git: prepare-commit-msg <msg-file> <source>, где source=merge
+# для мержа. Проверяем только source=merge, остальные коммиты пропускаем.
+set -eu
+
+MSG_FILE="${1:-}"
+SOURCE="${2:-}"
+
+if [ "$SOURCE" != "merge" ] || [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+  exit 0
+fi
+
+GIT_DIR="$(git rev-parse --git-dir)"
+MERGED_BRANCH=""
+
+if [ -f "$GIT_DIR/MERGE_HEAD" ]; then
+  for _rev in $(cat "$GIT_DIR/MERGE_HEAD"); do
+    _name="$(git for-each-ref --format='%(refname:short)' --points-at "$_rev" 2>/dev/null | grep -E '(^|/)research$' | head -n 1 || true)"
+    if [ -z "$_name" ]; then
+      _name="$(git name-rev --name-only "$_rev" 2>/dev/null || true)"
+      case "$_name" in
+        *research*) ;;
+        *) _name="" ;;
+      esac
+    fi
+    if [ -n "$_name" ]; then
+      MERGED_BRANCH="$_name"
+      break
+    fi
+  done
+fi
+
+# Запасной путь: текст сообщения (случай, когда MERGE_HEAD уже убран,
+# но сообщение мержа ещё содержит имя ветки).
+if [ -z "$MERGED_BRANCH" ]; then
+  MERGED_BRANCH="$(grep -oE "'[^']*research[^']*'" "$MSG_FILE" 2>/dev/null | tr -d "'" | head -n 1 || true)"
+fi
+
+case "$MERGED_BRANCH" in
+  *research*)
+    CURRENT_BRANCH="$(git branch --show-current 2>/dev/null || true)"
+    echo "BLOCKED: ветка 'research' — агентская, мержить её в другие ветки запрещено." >&2
+    echo "Текущая ветка: '${CURRENT_BRANCH:-unknown}', источник мержа: '$MERGED_BRANCH'." >&2
+    echo "Отмена незавершённого мержа: git merge --abort" >&2
+    echo "Перенос точечно: git cherry-pick <commit>" >&2
+    exit 1
+    ;;
+esac
+
+exit 0

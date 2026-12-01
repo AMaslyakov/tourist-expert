@@ -1,0 +1,32 @@
+#!/bin/sh
+# Хук branch-authors: ветку research можно пушить ТОЛЬКО в remote realme.
+# Push research в origin (и любой другой remote) блокируется.
+# Pull/merge хуком не ограничиваются. Режим: только блокировка (exit 1).
+#
+# Версионированный шаблон. Установка локального хука:
+#   cp scripts/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+#
+# Вызов git: pre-push <remote-name> <remote-url>, на stdin строки
+# "<local rev> <local sha> <remote ref> <remote sha>".
+set -eu
+
+REMOTE_NAME="${1:-}"
+ALLOWED_REMOTE="realme"
+AGENT_BRANCH="research"
+
+BLOCKED=0
+while read -r _local_rev _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/"$AGENT_BRANCH")
+      if [ "$REMOTE_NAME" != "$ALLOWED_REMOTE" ]; then
+        echo "BLOCKED: ветку '$AGENT_BRANCH' можно пушить только в '$ALLOWED_REMOTE'." >&2
+        echo "Попытка push: remote='$REMOTE_NAME', ref='$remote_ref'. Отклонено." >&2
+        echo "Правильно:" >&2
+        echo "  git push $ALLOWED_REMOTE $AGENT_BRANCH" >&2
+        BLOCKED=1
+      fi
+      ;;
+  esac
+done
+
+exit "$BLOCKED"

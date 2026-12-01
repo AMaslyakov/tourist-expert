@@ -1,0 +1,46 @@
+#!/bin/sh
+# Хук branch-authors: довесок к scripts/prepare-commit-msg.
+# Блокирует ручное завершение мержа research командой `git commit`,
+# когда prepare-commit-msg уже оборвал автокоммит, но .git/MERGE_HEAD
+# остался жив (состояние «мерж не завершён»).
+# Режим: только блокировка (exit 1), без автоподмены и автофиксов.
+#
+# Версионированный шаблон. Установка локального хука:
+#   cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+#
+# Обычные (не merge) коммиты пропускаются без проверок.
+set -eu
+
+GIT_DIR="$(git rev-parse --git-dir)"
+
+if [ ! -f "$GIT_DIR/MERGE_HEAD" ]; then
+  exit 0
+fi
+
+MERGED_BRANCH=""
+for _rev in $(cat "$GIT_DIR/MERGE_HEAD"); do
+  _name="$(git for-each-ref --format='%(refname:short)' --points-at "$_rev" 2>/dev/null | grep -E '(^|/)research$' | head -n 1 || true)"
+  if [ -z "$_name" ]; then
+    _name="$(git name-rev --name-only "$_rev" 2>/dev/null || true)"
+    case "$_name" in
+      *research*) ;;
+      *) _name="" ;;
+    esac
+  fi
+  if [ -n "$_name" ]; then
+    MERGED_BRANCH="$_name"
+    break
+  fi
+done
+
+case "$MERGED_BRANCH" in
+  *research*)
+    CURRENT_BRANCH="$(git branch --show-current 2>/dev/null || true)"
+    echo "BLOCKED: незавершённый мерж ветки 'research' — завершать его коммитом запрещено." >&2
+    echo "Текущая ветка: '${CURRENT_BRANCH:-unknown}', источник мержа: '$MERGED_BRANCH'." >&2
+    echo "Отмена: git merge --abort" >&2
+    exit 1
+    ;;
+esac
+
+exit 0
