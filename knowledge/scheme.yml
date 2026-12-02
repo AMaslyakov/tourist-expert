@@ -1,0 +1,152 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://example.org/tourist-expert/rules.schema.json
+title: Tourist Expert Rules
+description: >-
+  Схема YAML-файла базы продукционных правил. Документ с правилами — список;
+  каждое правило проверяется по всем условиям (логическое И).
+type: array
+items:
+  $ref: '#/$defs/rule'
+
+$defs:
+  rule:
+    title: Продукционное правило
+    type: object
+    required:
+      - name
+      - priority
+      - recommendation
+      - conditions
+    properties:
+      name:
+        type: string
+        minLength: 1
+        description: Уникальное имя правила; default-recommendation зарезервировано.
+      priority:
+        type: integer
+        minimum: -999
+        description: >-
+          Приоритет правила. Должен быть уникальным среди загруженных правил;
+          большее значение означает более высокий приоритет. Значения выше -1000.
+      recommendation:
+        title: Рекомендация
+        description: Краткая строка или объект с текстом и дополнительными данными.
+        oneOf:
+          - type: string
+            minLength: 1
+          - $ref: '#/$defs/recommendation'
+      conditions:
+        type: array
+        description: >-
+          Список условий. Все условия должны выполняться; пустой список
+          соответствует правилу без ограничений.
+        items:
+          $ref: '#/$defs/condition'
+    additionalProperties: false
+
+  recommendation:
+    title: Структурированная рекомендация
+    type: object
+    required:
+      - text
+    properties:
+      text:
+        type: string
+        minLength: 1
+        description: Текст рекомендации для пользователя.
+      kind:
+        type: string
+        enum:
+          - tour
+          - package
+          - excursion
+        description: Категория туристического предложения.
+      destination:
+        type: string
+        description: Название направления.
+      price_from:
+        type: integer
+        description: Начальная цена в рублях.
+      duration_days:
+        type: integer
+        description: Продолжительность поездки в днях.
+      source_url:
+        type: string
+        description: URL источника или предложения.
+    additionalProperties: false
+
+  condition:
+    title: Условие правила
+    type: object
+    required:
+      - slot
+      - op
+      - value
+    properties:
+      slot:
+        type: string
+        enum:
+          - season
+          - hobby
+          - budget_rub
+          - trip_days
+          - climate
+          - travel_type
+          - companions
+          - service_level
+          - visa_mode
+          - insurance
+        description: Имя входного факта (слота), проверяемого условием.
+      op:
+        type: string
+        enum:
+          - eq
+          - lt
+          - lte
+          - gt
+          - gte
+        description: "Оператор сравнения: равно, меньше, не больше, больше, не меньше."
+      value:
+        description: Строковое ожидаемое значение либо целочисленный порог.
+        oneOf:
+          - type: string
+          - type: integer
+    additionalProperties: false
+
+  factValues:
+    title: Допустимые значения входных фактов
+    description: Значения select-фактов, определённые в app/knowledge.py.
+    type: object
+    properties:
+      season:
+        type: string
+        enum: [any, spring, summer, autumn, winter]
+      hobby:
+        type: string
+        enum: [hiking, museum, food, dance, any]
+      budget_rub:
+        type: integer
+        minimum: 1000
+      trip_days:
+        type: integer
+        minimum: 1
+        maximum: 60
+      climate:
+        type: string
+        enum: [any, warm, mild, cold]
+      travel_type:
+        type: string
+        enum: [relax, active, mixed, culture, health, business, eco, education]
+      companions:
+        type: string
+        enum: [solo, couple, family, friends]
+      service_level:
+        type: string
+        enum: [economy, standard, premium]
+      visa_mode:
+        type: string
+        enum: [any, visa_free_only, visa_ready]
+      insurance:
+        type: string
+        enum: [yes, no]
+    additionalProperties: false
