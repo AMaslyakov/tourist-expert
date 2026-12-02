@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from inspect import Parameter, Signature
 from time import perf_counter
 from typing import TYPE_CHECKING, Any, Callable, Literal, Mapping
 
@@ -16,6 +17,18 @@ if TYPE_CHECKING:
 
 
 DEFAULT_RULE_NAME = "default-recommendation"
+_DEFAULT_RULE_PRIORITY = -1000
+RecommendationKind = Literal["tour", "package", "excursion"]
+
+
+@dataclass(frozen=True)
+class Recommendation:
+    text: str
+    kind: RecommendationKind | None = None
+    destination: str | None = None
+    price_from: int | None = None
+    duration_days: int | None = None
+    source_url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -24,6 +37,7 @@ class RuleMetadata:
     priority: int
     recommendation: str
     conditions: tuple[ConditionSpec, ...]
+    recommendation_extra: Recommendation | None = None
 
 
 @dataclass(frozen=True)
@@ -55,12 +69,14 @@ def _register_rule(
     priority: int,
     recommendation: str,
     conditions: tuple[ConditionSpec, ...],
+    recommendation_extra: Recommendation | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     metadata = RuleMetadata(
         name=name,
         priority=priority,
         recommendation=recommendation,
         conditions=conditions,
+        recommendation_extra=recommendation_extra,
     )
 
     def decorator(rule_callable: Callable[..., Any]) -> Callable[..., Any]:
@@ -82,7 +98,7 @@ def _collect_rule_metadata(engine_class: type[KnowledgeEngine]) -> dict[str, Rul
 
     metadata_by_name[DEFAULT_RULE_NAME] = RuleMetadata(
         name=DEFAULT_RULE_NAME,
-        priority=-1000,
+        priority=_DEFAULT_RULE_PRIORITY,
         recommendation=DEFAULT_RECOMMENDATION,
         conditions=(),
     )
@@ -104,14 +120,18 @@ def _sorted_rules(metadata: Mapping[str, RuleMetadata]) -> list[RuleMetadata]:
 def _apply_operator(op: Literal["eq", "lt", "lte", "gt", "gte"], left: Any, right: Any) -> bool:
     if op == "eq":
         return left == right
-    if op == "lt":
-        return left < right
-    if op == "lte":
-        return left <= right
-    if op == "gt":
-        return left > right
-    if op == "gte":
-        return left >= right
+    try:
+        if op == "lt":
+            return left < right
+        if op == "lte":
+            return left <= right
+        if op == "gt":
+            return left > right
+        if op == "gte":
+            return left >= right
+    except TypeError:
+        # Incompatible fact and threshold types cannot satisfy an ordered comparison.
+        return False
     raise ValueError(f"Unsupported operator: {op}")
 
 
@@ -145,6 +165,13 @@ class _TravelExpertEngine(KnowledgeEngine):
             self.selected_rule = metadata.name
             self.recommendation = metadata.recommendation
 
+    @Rule(TravelInput(), salience=_DEFAULT_RULE_PRIORITY)
+    def rule_default(self) -> None:
+        if self.selected_rule is None:
+            self.register_match(DEFAULT_RULE_NAME)
+
+
+class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="warm-relax-premium",
         priority=340,
@@ -1493,17 +1520,12 @@ class _TravelExpertEngine(KnowledgeEngine):
     def rule_solo_eco_winter(self, budget: int, days: int) -> None:
         self.register_match("solo-eco-winter")
 
-    @Rule(TravelInput(), salience=-1000)
-    def rule_default(self) -> None:
-        if self.selected_rule is None:
-            self.register_match(DEFAULT_RULE_NAME)
-
 
 class TravelRuleEngine:
     """Rule engine based on experta with forward and backward explain output."""
 
-    def __init__(self) -> None:
-        self.engine = _TravelExpertEngine()
+    def __init__(self, *, engine_class: type[_TravelExpertEngine] = _CodeTravelExpertEngine) -> None:
+        self.engine = engine_class()
         self.fact_types = {
             spec.fact_slot: spec.field_type
             for spec in TRAVEL_FACTS
@@ -1931,6 +1953,62 @@ class TravelRuleEngine:
             else:
                 normalized[slot] = value
         return normalized
+
+
+def build_engine_from_metadata(metas: list[RuleMetadata]) -> TravelRuleEngine:
+    """Build an experta engine from the given travel rules."""
+    from app.rules_loader import validate_rules
+
+    validate_rules(metas)
+    rules = {}
+    for index, meta in enumerate(metas):
+        if meta.name == DEFAULT_RULE_NAME:
+            raise ValueError(f"Rule name {meta.name!r} is reserved for the fallback rule")
+        if meta.priority <= _DEFAULT_RULE_PRIORITY:
+            raise ValueError(
+                f"Rule {meta.name!r}: priority must be greater than {_DEFAULT_RULE_PRIORITY}"
+            )
+        rules[f"generated_rule_{index}"] = _build_rule(meta)
+
+    engine_class = type("_GeneratedTravelExpertEngine", (_TravelExpertEngine,), rules)
+    return TravelRuleEngine(engine_class=engine_class)
+
+
+def _build_rule(meta: RuleMetadata) -> Callable[..., Any]:
+    conditions_by_slot: dict[str, list[ConditionSpec]] = {}
+    for condition in meta.conditions:
+        conditions_by_slot.setdefault(condition.slot, []).append(condition)
+
+    pattern = {}
+    tests = []
+    for slot, conditions in conditions_by_slot.items():
+        if len(conditions) == 1 and conditions[0].op == "eq":
+            pattern[slot] = conditions[0].value
+        else:
+            pattern[slot] = getattr(MATCH, slot)
+            tests.append(_build_slot_test(slot, conditions))
+
+    @_register_rule(
+        name=meta.name,
+        priority=meta.priority,
+        recommendation=meta.recommendation,
+        conditions=meta.conditions,
+        recommendation_extra=meta.recommendation_extra,
+    )
+    @Rule(TravelInput(**pattern), *tests)
+    def register_match(engine: _TravelExpertEngine) -> None:
+        engine.register_match(meta.name)
+
+    return register_match
+
+
+def _build_slot_test(slot: str, conditions: list[ConditionSpec]) -> TEST:
+    def matches(**facts: Any) -> bool:
+        return all(_condition_is_satisfied(condition, facts) for condition in conditions)
+
+    # Experta uses the predicate signature to find the binding it should pass.
+    setattr(matches, "__signature__", Signature([Parameter(slot, Parameter.KEYWORD_ONLY)]))
+    return TEST(matches)
 
 
 def init_rule_engine(app: "Flask") -> TravelRuleEngine:

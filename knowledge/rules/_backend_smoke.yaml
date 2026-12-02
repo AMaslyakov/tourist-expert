@@ -1,0 +1,16 @@
+- name: backend-smoke-warm
+  priority: 350
+  recommendation:
+    text: "Smoke: тёплый отдых"
+  conditions:
+    - slot: climate
+      op: eq
+      value: warm
+
+- name: backend-smoke-budget
+  priority: 349
+  recommendation: "Smoke: бюджетный отдых"
+  conditions:
+    - slot: budget_rub
+      op: lt
+      value: 50000

@@ -63,6 +63,7 @@ TRAVEL_FACTS: tuple[FactSpec, ...] = (
             ("hiking", "Походы"),
             ("museum", "Музеи"),
             ("food", "Гастрономия"),
+            ("dance", "Танцы"),
             ("any", "Без предпочтений"),
         ),
         validators=(
