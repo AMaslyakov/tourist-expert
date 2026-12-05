@@ -42,6 +42,58 @@
       box-shadow: 0 8px 24px rgba(30, 43, 58, 0.08);
     }
 
+    header {
+      margin-bottom: 24px;
+    }
+
+    .wizard-progress {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .wizard-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .wizard-actions button {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 120ms ease-in-out;
+    }
+
+    .wizard-actions button:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .wizard-actions button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .skip-btn {
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .skip-btn:hover:not(:disabled) {
+      background: var(--bg);
+      color: var(--text);
+    }
+
     h1 {
       margin-top: 0;
       margin-bottom: 8px;
@@ -89,6 +141,7 @@
     }
 
     .submit input,
+    .submit button,
     .new-consultation-btn {
       width: auto;
       border: 0;
@@ -104,6 +157,7 @@
     }
 
     .submit input:hover,
+    .submit button:hover,
     .new-consultation-btn:hover {
       background: var(--accent-hover);
     }
@@ -162,51 +216,348 @@
         padding: 14px;
       }
 
+      .form-panel {
+        padding: 18px;
+      }
+
       .recommendation-card {
         width: min(520px, 92vw);
         height: 80vh;
         min-height: 500px;
       }
     }
+
+    .summary-blocks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .summary-block h2 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .summary-block ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+
+    .summary-block li {
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .skipped {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .skipped a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .skipped a:hover {
+      text-decoration: underline;
+    }
+
+    .skipped a::before {
+      content: '✏️ ';
+    }
+
+    .preview-block {
+      padding: 16px;
+      margin: 16px 0;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .preview-block h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .preview-status {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .preview-details {
+      font-size: 14px;
+    }
+
+    .preview-details summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .preview-details ul {
+      margin: 8px 0 0 20px;
+      padding: 0;
+    }
+
+    .preview-details li {
+      margin-bottom: 4px;
+    }
+
+    .recommendation-extra {
+      margin: 16px 0;
+      padding: 16px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .recommendation-extra h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .recommendation-extra ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+
+    .recommendation-extra li {
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .recommendation-extra strong {
+      color: var(--text);
+    }
+
+    .recommendation-extra a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .recommendation-extra a:hover {
+      text-decoration: underline;
+    }
+
+    .explain-details {
+      margin: 16px 0;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .explain-details summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .explain-content {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .explain-content h4 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      color: var(--text);
+    }
   </style>
 </head>
-<body>
-  {% if recommendation_text %}
-  <section class="result-layout" aria-live="polite">
-    <article class="recommendation-card">
-      <img
-        class="recommendation-media"
-        src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
-        alt="Иллюстрация путешествия"
-      >
-      <div class="recommendation-body">
-        <h2>Рекомендация системы</h2>
-        <p>{{ recommendation_text }}</p>
-      </div>
-    </article>
-    <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
-  </section>
-  {% else %}
-  <main class="form-panel">
-    <h1>Консультант по путешествиям</h1>
-    <p>Заполните форму, чтобы получить рекомендацию для путешествия.</p>
-    <form method="post">
-      {{ form.hidden_tag() }}
+  <body>
+    {% if wizard_action == "step" %}
+    <main class="form-panel">
+      <header>
+        <h1>Консультант по путешествиям</h1>
+        <p>{{ wizard_steps[wizard_step - 1].description }}</p>
+        <div class="wizard-progress" role="progressbar" aria-valuenow="{{ wizard_step }}" aria-valuemin="1" aria-valuemax="4">
+          Шаг {{ wizard_step }} из 4: {{ wizard_steps[wizard_step - 1].label }}
+        </div>
+      </header>
+      <form method="post">
+        {{ form.hidden_tag() }}
+        <input type="hidden" name="step" value="{{ wizard_step }}">
 
-      {% for field_spec in visible_fields %}
-      {% set field = form[field_spec.name] %}
-      <div>
-        {{ field.label }}
-        {{ field() }}
-        {% for error in field.errors %}
-        <div class="error">{{ error }}</div>
+        {% for field_spec in step_fields %}
+        {% set field = form[field_spec.name] %}
+        <div>
+          {{ field.label }}
+          {{ field() }}
+          {% for error in field.errors %}
+          <div class="error">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="wizard-actions">
+          {% if wizard_step > 1 %}
+          <button type="submit" name="action" value="back">Назад</button>
+          {% endif %}
+          <button type="submit" name="action" value="skip" class="skip-btn">Пропустить</button>
+          {% if wizard_step < 4 %}
+          <button type="submit" name="action" value="next">Далее</button>
+          {% else %}
+          <button type="submit" name="action" value="summary">К сводке</button>
+          {% endif %}
+        </div>
+      </form>
+    </main>
+    {% elif wizard_action == "summary" %}
+    <main class="form-panel">
+      <header>
+        <h1>Сводка</h1>
+        <p>Проверьте ваши ответы перед получением рекомендации</p>
+      </header>
+      <div class="summary-blocks">
+        {% for step_data in wizard_steps %}
+        <section class="summary-block">
+          <h2>{{ step_data.label }}</h2>
+          <ul>
+            {% for field_name in step_data.fields %}
+            {% set field_spec = visible_fields | selectattr('name', 'equalto', field_name) | first %}
+            {% set field = form[field_name] %}
+            {% set value = field.data %}
+            {% if value is not none and value != '' %}
+            <li>
+              <strong>{{ field_spec.label }}:</strong>
+              {% if field_spec.field_type == 'select' %}
+              {% for choice_value, choice_label in field_spec.choices %}
+              {% if choice_value == value %}
+              {{ choice_label }}
+              {% endif %}
+              {% endfor %}
+              {% else %}
+              {{ value }}
+              {% endif %}
+            </li>
+            {% else %}
+            <li class="skipped">Пропущен: {{ field_spec.label }} <a href="{{ url_for('index', step=wizard_steps.index(step_data) + 1) }}">Заполнить</a></li>
+            {% endif %}
+            {% endfor %}
+          </ul>
+        </section>
         {% endfor %}
       </div>
-      {% endfor %}
+      {% if preview %}
+      <div class="preview-block">
+        <h3>Предварительная оценка</h3>
+        <p class="preview-status">
+          {% if not preview.filled_slots %}
+          Можно продолжить без этих ответов; рекомендация может быть менее точной.
+          {% else %}
+          Заполнено {{ preview.filled_slots | length }} полей. Найдено {{ preview.matched_rules | length }} правил.
+          {% endif %}
+        </p>
+        {% if preview.matched_rules %}
+        <details class="preview-details">
+          <summary>Правила, сработавшие на текущих данных</summary>
+          <ul>
+            {% for rule in preview.matched_rules %}
+            <li>{{ rule }}</li>
+            {% endfor %}
+          </ul>
+        </details>
+        {% endif %}
+      </div>
+      {% endif %}
+      <div class="submit">
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <input type="hidden" name="step" value="4">
+          <button type="submit" name="action" value="final">Получить рекомендацию</button>
+        </form>
+      </div>
+    </main>
+    {% elif wizard_action == "final" %}
+    <section class="result-layout" aria-live="polite">
+      <article class="recommendation-card">
+        <img
+          class="recommendation-media"
+          src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
+          alt="Иллюстрация путешествия"
+        >
+        <div class="recommendation-body">
+          <h2>Рекомендация системы</h2>
+          <p>{{ recommendation_text }}</p>
+        </div>
+      </article>
+      {% if recommendation_extra %}
+      <div class="recommendation-extra">
+        <h3>Дополнительно</h3>
+        <ul>
+          {% for key, value in recommendation_extra.items() %}
+          <li>
+            <strong>{{ key }}:</strong>
+            {% if key == 'price_from' %}
+            от {{ value }} ₽
+            {% elif key == 'duration_days' %}
+            {{ value }} дн.
+            {% elif key == 'source_url' %}
+            <a href="{{ value }}" target="_blank" rel="noopener">Смотреть подробнее</a>
+            {% else %}
+            {{ value }}
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <details class="explain-details">
+        <summary>Как это работает</summary>
+        <div class="explain-content">
+          <h4>Прямой вывод (forward)</h4>
+          <p>Найдено правил: {{ preview.matched_rules | length if preview else 'N/A' }}</p>
+          <h4>Обратный вывод (backward)</h4>
+          <p>Цель: достижение рекомендации</p>
+        </div>
+      </details>
+      <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
+    </section>
+    {% elif recommendation_text %}
+    <section class="result-layout" aria-live="polite">
+      <article class="recommendation-card">
+        <img
+          class="recommendation-media"
+          src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
+          alt="Иллюстрация путешествия"
+        >
+        <div class="recommendation-body">
+          <h2>Рекомендация системы</h2>
+          <p>{{ recommendation_text }}</p>
+        </div>
+      </article>
+      <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
+    </section>
+    {% else %}
+    <main class="form-panel">
+      <h1>Консультант по путешествиям</h1>
+      <p>Заполните форму, чтобы получить рекомендацию для путешествия.</p>
+      <form method="post">
+        {{ form.hidden_tag() }}
 
-      <div class="submit">{{ form[submit_field_name]() }}</div>
-    </form>
-  </main>
-  {% endif %}
-</body>
+        {% for field_spec in visible_fields %}
+        {% set field = form[field_spec.name] %}
+        <div>
+          {{ field.label }}
+          {{ field() }}
+          {% for error in field.errors %}
+          <div class="error">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="submit">{{ form[submit_field_name]() }}</div>
+      </form>
+    </main>
+    {% endif %}
+  </body>
 </html>
