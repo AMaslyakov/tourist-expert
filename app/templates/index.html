@@ -9,68 +9,78 @@
   <body>
     {% if wizard_action == "landing" %}
     <main class="form-panel landing-panel">
-      <header>
-        <h1>Рекомендация для планирования вашей поездки</h1>
-        <p>Ответьте на вопросы о поездке. Система учтёт ваши предпочтения и предложит рекомендацию для планирования отдыха.</p>
-      </header>
-      <section aria-labelledby="consultation-benefits-title">
-        <h2 id="consultation-benefits-title">Что можно учесть</h2>
-        <ul>
-          <li>сезон, климат и визовые ограничения;</li>
-          <li>вид отдыха и увлечения;</li>
-          <li>бюджет, длительность и уровень сервиса;</li>
-          <li>состав компании и страховку.</li>
-        </ul>
-      </section>
-      <p><a class="landing-action" href="{{ url_for('index', step=1) }}">Получить консультацию</a></p>
+      <div class="landing-copy">
+        <header class="landing-header">
+          <h1>Путешествие, которое подходит именно вам</h1>
+          <p>Расскажите, каким вы представляете отдых. Мы учтём ваши предпочтения и предложим направление для поездки.</p>
+          <a class="landing-action" href="{{ url_for('index', step=1) }}">Получить консультацию</a>
+        </header>
+        <section class="landing-benefits" aria-labelledby="consultation-benefits-title">
+          <h2 id="consultation-benefits-title">При подборе учтём</h2>
+          <ul>
+            <li>сезон и климат</li>
+            <li>вид отдыха и увлечения</li>
+            <li>бюджет и длительность</li>
+            <li>состав компании и страховку</li>
+          </ul>
+        </section>
+      </div>
+      <figure class="landing-visual">
+        <img
+          src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
+          alt="Морской берег и горы в солнечный день"
+        >
+        <figcaption>Найдите свой ритм путешествия</figcaption>
+      </figure>
     </main>
     {% elif wizard_action == "step" %}
-    <main class="form-panel">
-      <header>
+    <main class="form-panel wizard-panel">
+      <header class="wizard-heading">
         <h1>Консультант по путешествиям</h1>
         <p>{{ wizard_steps[wizard_step - 1].description }}</p>
-        <div class="wizard-progress" role="progressbar" aria-valuenow="{{ wizard_step }}" aria-valuemin="1" aria-valuemax="4">
-          Шаг {{ wizard_step }} из 4: {{ wizard_steps[wizard_step - 1].label }}
+        <div class="wizard-progress" role="progressbar" aria-label="Шаг {{ wizard_step }} из 4: {{ wizard_steps[wizard_step - 1].label }}" aria-valuenow="{{ wizard_step }}" aria-valuemin="1" aria-valuemax="4">
+          <span class="wizard-progress-copy">Шаг {{ wizard_step }} из 4 <strong>{{ wizard_steps[wizard_step - 1].label }}</strong></span>
+          <span class="wizard-progress-track" aria-hidden="true"><span style="width: {{ (wizard_step / 4 * 100)|int }}%"></span></span>
         </div>
       </header>
-      <form method="post">
+      <form method="post" class="wizard-form">
         {{ form.hidden_tag() }}
         <input type="hidden" name="step" value="{{ wizard_step }}">
 
         {% for field_spec in step_fields %}
         {% set field = form[field_spec.name] %}
-        <div>
-          {{ field.label }}
+        <div class="wizard-field{% if field.errors %} has-error{% endif %}">
+          {{ field.label(class_='wizard-field-label') }}
           {{ field() }}
           {% for error in field.errors %}
-          <div class="error">{{ error }}</div>
+          <div class="error" role="alert">{{ error }}</div>
           {% endfor %}
         </div>
         {% endfor %}
 
         <div class="wizard-actions">
           {% if wizard_step > 1 %}
-          <button type="submit" name="action" value="back">Назад</button>
+          <button type="submit" name="action" value="back" class="back-btn">Назад</button>
           {% endif %}
           <button type="submit" name="action" value="skip" class="skip-btn">Пропустить</button>
           {% if wizard_step < 4 %}
-          <button type="submit" name="action" value="next">Далее</button>
+          <button type="submit" name="action" value="next" class="primary-action">Далее</button>
           {% else %}
-          <button type="submit" name="action" value="summary">К сводке</button>
+          <button type="submit" name="action" value="summary" class="primary-action">К сводке</button>
           {% endif %}
         </div>
       </form>
     </main>
     {% elif wizard_action == "summary" %}
-    <main class="form-panel">
-      <header>
+    <main class="form-panel summary-panel">
+      <header class="summary-heading">
         <h1>Сводка</h1>
         <p>Проверьте ваши ответы перед получением рекомендации</p>
       </header>
       <div class="summary-blocks">
         {% for step_data in wizard_steps %}
         <section class="summary-block">
-          <h2>{{ step_data.label }}</h2>
+          <h2><span>{{ step_data.label }}</span><a href="{{ url_for('index', step=wizard_steps.index(step_data) + 1) }}">Изменить</a></h2>
           <ul>
             {% for field_name in step_data.fields %}
             {% set field_spec = visible_fields | selectattr('name', 'equalto', field_name) | first %}
@@ -78,7 +88,8 @@
             {% set value = field.data %}
             {% if value is not none and value != '' %}
             <li>
-              <strong>{{ field_spec.label }}:</strong>
+              <span class="summary-label">{{ field_spec.label }}</span>
+              <span class="summary-value">
               {% if field_spec.field_type == 'select' %}
               {% for choice_value, choice_label in field_spec.choices %}
               {% if choice_value == value %}
@@ -88,9 +99,13 @@
               {% else %}
               {{ value }}
               {% endif %}
+              </span>
             </li>
             {% else %}
-            <li class="skipped">Пропущен: {{ field_spec.label }} <a href="{{ url_for('index', step=wizard_steps.index(step_data) + 1) }}">Заполнить</a></li>
+            <li class="skipped">
+              <span class="summary-label">{{ field_spec.label }}</span>
+              <span class="summary-value">Не заполнено · <a href="{{ url_for('index', step=wizard_steps.index(step_data) + 1) }}">Добавить ответ</a></span>
+            </li>
             {% endif %}
             {% endfor %}
           </ul>
@@ -119,7 +134,7 @@
         {% endif %}
       </div>
       {% endif %}
-      <div class="submit">
+      <div class="summary-submit">
         <form method="post">
           {{ form.hidden_tag() }}
           <input type="hidden" name="step" value="4">
@@ -129,63 +144,74 @@
     </main>
     {% elif wizard_action == "final" %}
     <section class="result-layout" aria-live="polite">
-      <article class="recommendation-card">
-        <img
-          class="recommendation-media"
-          src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
-          alt="Иллюстрация путешествия"
-        >
+      <article class="recommendation-card result-story">
+        <figure class="recommendation-cover">
+          <img
+            class="recommendation-media"
+            src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
+            alt="Морской берег и горы в солнечный день"
+          >
+          <figcaption>Ваш следующий маршрут</figcaption>
+        </figure>
         <div class="recommendation-body">
-          <h2>Рекомендация системы</h2>
-          <p>{{ recommendation_text }}</p>
+          <p class="result-eyebrow">Подбор для вашей поездки</p>
+          <h1>Рекомендация</h1>
+          <p class="recommendation-copy">{{ recommendation_text }}</p>
         </div>
       </article>
-      {% if recommendation_extra %}
-      <div class="recommendation-extra">
-        <h3>Дополнительно</h3>
-        <ul>
-          {% for key, value in recommendation_extra.items() %}
-          <li>
-            <strong>{{ key }}:</strong>
-            {% if key == 'price_from' %}
-            от {{ value }} ₽
-            {% elif key == 'duration_days' %}
-            {{ value }} дн.
-            {% elif key == 'source_url' %}
-            <a href="{{ value }}" target="_blank" rel="noopener">Смотреть подробнее</a>
-            {% else %}
-            {{ value }}
-            {% endif %}
-          </li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-      <details class="explain-details">
-        <summary>Как это работает</summary>
-        <div class="explain-content">
-          <h4>Прямой вывод (forward)</h4>
-          <p>Найдено правил: {{ preview.matched_rules | length if preview else 'N/A' }}</p>
-          <h4>Обратный вывод (backward)</h4>
-          <p>Цель: достижение рекомендации</p>
+      <aside class="result-sidebar" aria-label="Сведения о рекомендации">
+        {% if recommendation_extra %}
+        <div class="recommendation-extra">
+          <h2>Детали поездки</h2>
+          <ul>
+            {% for key, value in recommendation_extra.items() %}
+            <li>
+              <strong>{{ key }}:</strong>
+              {% if key == 'price_from' %}
+              от {{ value }} ₽
+              {% elif key == 'duration_days' %}
+              {{ value }} дн.
+              {% elif key == 'source_url' %}
+              <a href="{{ value }}" target="_blank" rel="noopener">Смотреть подробнее</a>
+              {% else %}
+              {{ value }}
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
         </div>
-      </details>
-      <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
+        {% endif %}
+        <details class="explain-details">
+          <summary>Как составлена рекомендация</summary>
+          <div class="explain-content">
+            <h3>По вашим ответам</h3>
+            <p>Система сопоставила параметры поездки с подходящими правилами подбора.</p>
+            <p>Найдено правил: {{ preview.matched_rules | length if preview else 'N/A' }}</p>
+          </div>
+        </details>
+        <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
+      </aside>
     </section>
     {% elif recommendation_text %}
     <section class="result-layout" aria-live="polite">
-      <article class="recommendation-card">
-        <img
-          class="recommendation-media"
-          src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
-          alt="Иллюстрация путешествия"
-        >
+      <article class="recommendation-card result-story">
+        <figure class="recommendation-cover">
+          <img
+            class="recommendation-media"
+            src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
+            alt="Морской берег и горы в солнечный день"
+          >
+          <figcaption>Ваш следующий маршрут</figcaption>
+        </figure>
         <div class="recommendation-body">
-          <h2>Рекомендация системы</h2>
-          <p>{{ recommendation_text }}</p>
+          <p class="result-eyebrow">Подбор для вашей поездки</p>
+          <h1>Рекомендация</h1>
+          <p class="recommendation-copy">{{ recommendation_text }}</p>
         </div>
       </article>
-      <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
+      <aside class="result-sidebar" aria-label="Действия">
+        <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
+      </aside>
     </section>
     {% else %}
     <main class="form-panel">
