@@ -42,6 +42,62 @@
       box-shadow: 0 8px 24px rgba(30, 43, 58, 0.08);
     }
 
+    .landing-panel {
+      width: min(640px, 100%);
+      padding: clamp(24px, 5vw, 48px);
+    }
+
+    .landing-panel h1 {
+      max-width: 18ch;
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.15;
+    }
+
+    .landing-panel header p {
+      max-width: 58ch;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .landing-panel section {
+      margin: 28px 0;
+    }
+
+    .landing-panel section h2 {
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+
+    .landing-panel ul {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 22px;
+      line-height: 1.5;
+    }
+
+    .landing-action {
+      display: inline-block;
+      min-height: 48px;
+      padding: 14px 20px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      line-height: 20px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .landing-action:hover {
+      background: var(--accent-hover);
+    }
+
+    .landing-action:focus-visible {
+      outline: 3px solid var(--text);
+      outline-offset: 3px;
+    }
+
     header {
       margin-bottom: 24px;
     }
@@ -220,6 +276,15 @@
         padding: 18px;
       }
 
+      .landing-panel {
+        padding: 24px 20px;
+      }
+
+      .landing-action {
+        display: block;
+        width: 100%;
+      }
+
       .recommendation-card {
         width: min(520px, 92vw);
         height: 80vh;
@@ -374,7 +439,24 @@
   </style>
 </head>
   <body>
-    {% if wizard_action == "step" %}
+    {% if wizard_action == "landing" %}
+    <main class="form-panel landing-panel">
+      <header>
+        <h1>Рекомендация для планирования вашей поездки</h1>
+        <p>Ответьте на вопросы о поездке. Система учтёт ваши предпочтения и предложит рекомендацию для планирования отдыха.</p>
+      </header>
+      <section aria-labelledby="consultation-benefits-title">
+        <h2 id="consultation-benefits-title">Что можно учесть</h2>
+        <ul>
+          <li>сезон, климат и визовые ограничения;</li>
+          <li>вид отдыха и увлечения;</li>
+          <li>бюджет, длительность и уровень сервиса;</li>
+          <li>состав компании и страховку.</li>
+        </ul>
+      </section>
+      <p><a class="landing-action" href="{{ url_for('index', step=1) }}">Получить консультацию</a></p>
+    </main>
+    {% elif wizard_action == "step" %}
     <main class="form-panel">
       <header>
         <h1>Консультант по путешествиям</h1>

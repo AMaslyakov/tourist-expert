@@ -375,6 +375,7 @@ def create_app() -> Flask:
                 recommendation_extra=None,
             )
         
+        wizard_action = "landing" if "step" not in request.args else "step"
         return render_template(
             "index.html",
             form=form,
@@ -383,7 +384,7 @@ def create_app() -> Flask:
             submit_field_name=SUBMIT_FIELD_NAME,
             wizard_step=current_step,
             wizard_steps=WIZARD_STEPS,
-            wizard_action="step",
+            wizard_action=wizard_action,
             recommendation_text=None,
             recommendation_extra=None,
         )
