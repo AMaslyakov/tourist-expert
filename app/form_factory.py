@@ -52,6 +52,12 @@ def _resolve_validator(validator_spec: ValidatorSpec) -> Any:
     raise ValueError(f"Unsupported validator kind: {validator_spec.kind}")
 
 
+def _coerce_budget(value: Any) -> int | None:
+    if value is None or value == "":
+        return None
+    return int(value)
+
+
 def build_form_class(
     form_name: str,
     schema: tuple[FactSpec, ...],
@@ -76,6 +82,8 @@ def build_form_class(
             kwargs["choices"] = list(field_spec.choices)
         if field_spec.ui:
             kwargs["render_kw"] = dict(field_spec.ui)
+        if field_spec.field_type == "select" and field_spec.name == "budget_rub":
+            kwargs["coerce"] = _coerce_budget
 
         attrs[field_spec.name] = field_class(field_spec.label, **kwargs)
 
@@ -90,7 +98,10 @@ def build_fact_payload(
     for field_spec in schema:
         if not field_spec.fact_slot:
             continue
-        payload[field_spec.fact_slot] = getattr(form, field_spec.name).data
+        value = getattr(form, field_spec.name).data
+        if value is None or value == "":
+            continue
+        payload[field_spec.fact_slot] = value
     return payload
 
 

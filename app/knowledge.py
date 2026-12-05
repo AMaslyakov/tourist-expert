@@ -74,17 +74,26 @@ TRAVEL_FACTS: tuple[FactSpec, ...] = (
     FactSpec(
         name="budget_rub",
         label="Бюджет (руб.)",
-        field_type="integer",
-        required=True,
-        validators=(
-            ValidatorSpec(kind="required", message="Укажите бюджет."),
-            ValidatorSpec(
-                kind="number_range",
-                min_value=1000,
-                message="Бюджет должен быть не меньше 1000 руб.",
-            ),
+        field_type="select",
+        required=False,
+        choices=(
+            ("", "Не указывать"),
+            ("30000", "До 30 000"),
+            ("50000", "До 50 000"),
+            ("60000", "До 60 000"),
+            ("70000", "До 70 000"),
+            ("80000", "До 80 000"),
+            ("85000", "До 85 000"),
+            ("90000", "До 90 000"),
+            ("100000", "До 100 000"),
+            ("110000", "До 110 000"),
+            ("120000", "До 120 000"),
+            ("130000", "До 130 000"),
+            ("150000", "До 150 000"),
         ),
-        ui={"min": 1000, "step": 1000, "placeholder": "Например: 120000"},
+        validators=(
+            ValidatorSpec(kind="number_range", min_value=30000, max_value=150000, message="Выберите бюджет из списка."),
+        ),
         fact_slot="budget_rub",
     ),
     FactSpec(
@@ -190,24 +199,12 @@ TRAVEL_FACTS: tuple[FactSpec, ...] = (
         name="insurance",
         label="Страховка",
         field_type="select",
-        required=True,
+        required=False,
         choices=(
             ("yes", "Страховка оформлена или будет оформлена"),
             ("no", "Без страховки"),
         ),
-        validators=(
-            ValidatorSpec(
-                kind="required",
-                message="Укажите, готовы ли вы оформить страховку.",
-            ),
-        ),
         fact_slot="insurance",
-    ),
-    FactSpec(
-        name="notes",
-        label="Дополнительные пожелания",
-        field_type="textarea",
-        ui={"placeholder": "Например: нужен пляж, мало пересадок, прямой рейс."},
     ),
     FactSpec(
         name="submit",
