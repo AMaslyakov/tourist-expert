@@ -79,7 +79,9 @@ def _rule_to_dict(metadata: Any, fact_slots: set[str]) -> dict[str, Any]:
 
 
 def _collect_source_metadata(rules_module: Any) -> list[Any]:
-    engine_class = rules_module._TravelExpertEngine
+    # The base engine only defines the fallback rule. Application rules are
+    # declared on _CodeTravelExpertEngine.
+    engine_class = rules_module._CodeTravelExpertEngine
 
     # Detect duplicate names before _collect_rule_metadata() puts entries in a
     # dict, where a duplicate key would otherwise silently overwrite a rule.
