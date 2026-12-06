@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from inspect import Parameter, Signature
 from time import perf_counter
-from typing import TYPE_CHECKING, Any, Callable, Literal, Mapping
+from typing import TYPE_CHECKING, Any, Callable, Literal, Mapping, get_args
 
 from app.experta_compat import patch_experta_compat
 from app.knowledge import ConditionSpec, DEFAULT_RECOMMENDATION, TRAVEL_FACTS
@@ -19,6 +19,8 @@ if TYPE_CHECKING:
 DEFAULT_RULE_NAME = "default-recommendation"
 _DEFAULT_RULE_PRIORITY = -1000
 RecommendationKind = Literal["tour", "package", "excursion"]
+ImageCategory = Literal["sea", "mountain", "city", "nature"]
+_IMAGE_CATEGORIES = get_args(ImageCategory)
 
 
 @dataclass(frozen=True)
@@ -29,6 +31,14 @@ class Recommendation:
     price_from: int | None = None
     duration_days: int | None = None
     source_url: str | None = None
+    image_category: ImageCategory | None = None
+
+    def __post_init__(self) -> None:
+        if self.image_category is not None and self.image_category not in _IMAGE_CATEGORIES:
+            raise ValueError(
+                f"recommendation.image_category: получено {self.image_category!r}, "
+                f"ожидается одно из значений {', '.join(_IMAGE_CATEGORIES)}"
+            )
 
 
 @dataclass(frozen=True)
@@ -70,7 +80,13 @@ def _register_rule(
     recommendation: str,
     conditions: tuple[ConditionSpec, ...],
     recommendation_extra: Recommendation | None = None,
+    image_category: ImageCategory | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+    if image_category is not None:
+        if recommendation_extra is None:
+            recommendation_extra = Recommendation(text=recommendation, image_category=image_category)
+        else:
+            recommendation_extra = replace(recommendation_extra, image_category=image_category)
     metadata = RuleMetadata(
         name=name,
         priority=priority,
@@ -175,6 +191,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="warm-relax-premium",
         priority=340,
+        image_category="sea",
         recommendation=(
             "Пляжный отдых в теплой стране с повышенным уровнем комфорта: "
             "например, Мальдивы, Сейшелы, ОАЭ"
@@ -195,6 +212,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="summer-family-beach",
         priority=338,
+        image_category="sea",
         recommendation=(
             "Семейный летний пляжный отдых с лёгким графиком и короткими переездами: "
             "например, Турция, Болгария, Крым"
@@ -212,6 +230,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="winter-active-ski",
         priority=337,
+        image_category="mountain",
         recommendation=(
             "Зимний активный тур с горнолыжным курортом или снежными маршрутами: "
             "например, Альпы, Хибины, Шерегеш"
@@ -246,6 +265,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="business-premium-city",
         priority=335,
+        image_category="city",
         recommendation=(
             "Деловая поездка в крупный город с центральным отелем и премиальным сервисом: "
             "например, Москва, Шанхай, Сингапур"
@@ -270,6 +290,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="visa-free-family-sea",
         priority=334,
+        image_category="sea",
         recommendation=(
             "Теплое семейное направление без визы с простой логистикой и морским отдыхом: "
             "например, Сочи, Китай"
@@ -293,6 +314,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="eco-spring-hike",
         priority=333,
+        image_category="nature",
         recommendation=(
             "Весенний экотур с пешими маршрутами, национальными парками и умеренной нагрузкой: "
             "например, Сочи, Алтай, Карелия"
@@ -342,6 +364,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="museum-culture-grand-tour",
         priority=330,
+        image_category="city",
         recommendation=(
             "Насыщенный музейно-экскурсионный маршрут по нескольким городам: "
             "например, Париж, Версаль, Санкт-Петербург, Рим"
@@ -362,6 +385,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="hiking-winter-adventure",
         priority=329,
+        image_category="mountain",
         recommendation=(
             "Зимний приключенческий маршрут с треккингом и сопровождением инструкторов: "
             "например, Хибины, Камчатка, Урал"
@@ -379,6 +403,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="couple-autumn-culture",
         priority=328,
+        image_category="city",
         recommendation=(
             "Романтический культурный тур по городам для пары в бархатный сезон: "
             "например, Прага, Будапешт, Вена"
@@ -398,6 +423,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="friends-winter-sport",
         priority=327,
+        image_category="mountain",
         recommendation=(
             "Активный зимний тур для компании друзей со спортом и насыщенным досугом: "
             "например, Шерегеш, Домбай, Красноярские столбы"
@@ -417,6 +443,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="solo-active-adventure",
         priority=326,
+        image_category="nature",
         recommendation=(
             "Путешествие с активной программой и присоединением к организованным маршрутам: "
             "например, Килиманджаро, Алтай, Карелия"
@@ -492,6 +519,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="active-short-budget",
         priority=310,
+        image_category="nature",
         recommendation=(
             "Активный короткий тур по России или соседним направлениям: "
             "например, Алтай, Адыгея, Карелия, Урал"
@@ -512,6 +540,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="family-mild-climate",
         priority=305,
+        image_category="city",
         recommendation=(
             "Семейный отдых в умеренном климате с короткими переездами: "
             "например, Суздаль, Казань, Псков"
@@ -528,6 +557,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="budget-weekend-domestic",
         priority=295,
+        image_category="city",
         recommendation=(
             "Недорогая поездка на выходные по России с простой логистикой: "
             "например, Псков, Калуга, Ярославль"
@@ -547,6 +577,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="culture-short-citybreak",
         priority=294,
+        image_category="city",
         recommendation=(
             "Короткий культурный тур по городам с музеями, экскурсиями и вечерними прогулками: "
             "например, Казань, Калининград, Нижний Новгород"
@@ -566,6 +597,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="relax-medium-resort",
         priority=293,
+        image_category="sea",
         recommendation=(
             "Стандартный курортный отдых средней длительности: "
             "например, Анапа, Геленджик, Южный берег Крыма"
@@ -607,6 +639,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="business-short-standard",
         priority=291,
+        image_category="city",
         recommendation=(
             "Короткая деловая поездка с четким графиком и удобным размещением: "
             "например, Минск, Екатеринбург, Ростов-на-Дону"
@@ -626,6 +659,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="eco-budget-trail",
         priority=290,
+        image_category="nature",
         recommendation=(
             "Бюджетный экотур с природными маршрутами и базовой инфраструктурой: "
             "например, Воронежский заповедник, Калужские засеки, Угра"
@@ -665,6 +699,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="long-culture-grand-tour",
         priority=288,
+        image_category="city",
         recommendation=(
             "Длинный экскурсионный маршрут по нескольким городам с насыщенной программой: "
             "например, Золотое кольцо, Узбекистан, Европа на поезде"
@@ -685,6 +720,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="long-active-expedition",
         priority=287,
+        image_category="nature",
         recommendation=(
             "Активное путешествие или экспедиционный маршрут: "
             "например, Камчатка, Байкал, Горный Алтай"
@@ -743,6 +779,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="family-culture-schoolbreak",
         priority=284,
+        image_category="city",
         recommendation=(
             "Короткая семейная культурная поездка на неделю: "
             "например, Москва, Санкт-Петербург, Казань"
@@ -763,6 +800,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="warm-summer-beach",
         priority=283,
+        image_category="sea",
         recommendation=(
             "Летний морской отдых в теплом климате: "
             "например, Средиземноморье, Турция, Анапа"
@@ -796,6 +834,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="mild-spring-city",
         priority=281,
+        image_category="city",
         recommendation=(
             "Весенний маршрут в умеренном климате: прогулки, экскурсии и легкая городская программа: "
             "например, Будапешт, Прага, Калининград"
@@ -829,6 +868,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="cold-short-culture",
         priority=279,
+        image_category="city",
         recommendation=(
             "Короткая культурная поездка в холодный сезон без сложной логистики: "
             "например, Архангельск, Псков, Великий Новгород"
@@ -868,6 +908,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="visa-free-business-quick",
         priority=277,
+        image_category="city",
         recommendation=(
             "Быстрая безвизовая деловая поездка с минимальными рисками: "
             "например, Ереван, Белград, Тбилиси"
@@ -946,6 +987,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="service-standard-culture",
         priority=273,
+        image_category="city",
         recommendation=(
             "Культурный тур стандартного уровня: без излишней роскоши, но с комфортным размещением: "
             "например, туры по Золотому кольцу, Псков, Рязань"
@@ -962,6 +1004,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="hobby-hiking-eco",
         priority=272,
+        image_category="nature",
         recommendation=(
             "Природный маршрут с треккингом и умеренной физической нагрузкой: "
             "например, экотропы Сочи, Алтай, Карелия"
@@ -993,6 +1036,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="hobby-museum-city",
         priority=270,
+        image_category="city",
         recommendation=(
             "Городская экскурсионная поездка с музеями и историческими центрами: "
             "например, Санкт-Петербург, Москва, Рим"
@@ -1024,6 +1068,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="friends-active-tour",
         priority=259,
+        image_category="nature",
         recommendation=(
             "Активная поездка для друзей: спорт, прогулки и насыщенная программа: "
             "например, Алтай, Карелия, Шерегеш"
@@ -1040,6 +1085,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="business-general",
         priority=250,
+        image_category="city",
         recommendation=(
             "Деловой формат поездки с проживанием в удобной локации: "
             "например, Москва, Санкт-Петербург, Екатеринбург"
@@ -1055,6 +1101,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="eco-general",
         priority=249,
+        image_category="nature",
         recommendation=(
             "Экологический тур с природными локациями: "
             "например, Алтай, Карелия, Байкал"
@@ -1100,6 +1147,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="culture-general",
         priority=246,
+        image_category="city",
         recommendation=(
             "Культурно-познавательная поездка с экскурсиями: "
             "например, Золотое кольцо, Санкт-Петербург, Прага"
@@ -1115,6 +1163,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="relax-general",
         priority=245,
+        image_category="sea",
         recommendation=(
             "Спокойный отдых с комфортным размещением: "
             "например, Анапа, Геленджик, Крым"
@@ -1130,6 +1179,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="active-general",
         priority=244,
+        image_category="nature",
         recommendation=(
             "Активный формат поездки с походами или спортом: "
             "например, Алтай, Карелия, Хибины"
@@ -1162,6 +1212,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="summer-active-family",
         priority=320,
+        image_category="sea",
         recommendation=(
             "Активный семейный отдых летом в тёплом климате: аквапарки, батуты, прогулки: "
             "например, Сочи, Турция, Кипр"
@@ -1182,6 +1233,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="winter-culture-couple",
         priority=319,
+        image_category="city",
         recommendation=(
             "Романтический зимний тур с музеями и уютными кафе: "
             "например, Санкт-Петербург, Прага, Вена"
@@ -1202,6 +1254,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="warm-eco-solo",
         priority=318,
+        image_category="nature",
         recommendation=(
             "Тёплый эко-маршрут для одного: трекинг, леса, вулканы: "
             "например, Канарские острова, Мадейра, Тенерифе"
@@ -1222,6 +1275,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="cold-adventure-friends",
         priority=317,
+        image_category="nature",
         recommendation=(
             "Зимнее приключение с друзьями с высоким бюджетом: "
             "например, Норвегия (фьорды), Исландия, Аляска"
@@ -1252,6 +1306,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="relax-long-visa",
         priority=316,
+        image_category="sea",
         recommendation=(
             "Долгий расслабленный отпуск с визой и высоким сервисом: "
             "например, Таиланд (Пхукет), Вьетнам (Нячанг), Доминикана"
@@ -1284,6 +1339,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="culture-budget-solo",
         priority=315,
+        image_category="city",
         recommendation=(
             "Бюджетный музейный тур для одного: недорогое жильё, входные билеты: "
             "например, Псков, Смоленск, Рязань"
@@ -1387,6 +1443,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="active-visa-free-short",
         priority=312,
+        image_category="mountain",
         recommendation=(
             "Активный безвизовый тур с друзьями: трекинг, рафтинг, горы: "
             "например, Армения, Грузия, Абхазия"
@@ -1422,6 +1479,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="business-long-economy",
         priority=311,
+        image_category="city",
         recommendation=(
             "Длительная деловая поездка с минимальными расходами: хостелы, коворкинги, трансферы: "
             "например, Минск, Казань, Екатеринбург"
@@ -1454,6 +1512,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="mixed-family-culture",
         priority=310,
+        image_category="city",
         recommendation=(
             "Семейный микс: половина дня экскурсии, половина — отдых: "
             "например, Казань, Суздаль, Калининград"
@@ -1485,6 +1544,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
     @_register_rule(
         name="solo-eco-winter",
         priority=309,
+        image_category="nature",
         recommendation=(
             "Зимний эко-тур в одиночку с возможным гидом: "
             "например, Хибины, Байкал (лёд), Карелия"

@@ -88,7 +88,10 @@ def _read_recommendation(value: object, location: str) -> Recommendation:
         raise ValueError(f"{location}, recommendation.{field}: неизвестное поле")
     if "text" not in value:
         raise ValueError(f"{location}, recommendation.text: обязательное поле")
-    return Recommendation(**value)
+    try:
+        return Recommendation(**value)
+    except ValueError as exc:
+        raise ValueError(f"{location}, {exc}") from exc
 
 
 def _read_condition(value: object, location: str) -> ConditionSpec:

@@ -13,7 +13,10 @@
         <header class="landing-header">
           <h1>Путешествие которое подходит именно вам</h1>
           <p>Расскажите, каким вы представляете отдых. Мы учтём ваши предпочтения и предложим направление для поездки.</p>
-          <a class="landing-action" href="{{ url_for('index', step=1) }}">Получить консультацию</a>
+          <form method="post" action="{{ url_for('index') }}">
+            {{ form.hidden_tag() }}
+            <button type="submit" class="landing-action" name="action" value="start">Получить консультацию</button>
+          </form>
         </header>
         <section class="landing-benefits" aria-labelledby="consultation-benefits-title">
           <h2 id="consultation-benefits-title">При подборе учтём</h2>
@@ -79,8 +82,9 @@
       </header>
       <div class="summary-blocks">
         {% for step_data in wizard_steps %}
+        {% set edit_step = loop.index %}
         <section class="summary-block">
-          <h2><span>{{ step_data.label }}</span><a href="{{ url_for('index', step=wizard_steps.index(step_data) + 1) }}">Изменить</a></h2>
+          <h2><span>{{ step_data.label }}</span><button type="submit" form="consultation-summary" name="edit_step" value="{{ edit_step }}">Изменить</button></h2>
           <ul>
             {% for field_name in step_data.fields %}
             {% set field_spec = visible_fields | selectattr('name', 'equalto', field_name) | first %}
@@ -104,7 +108,7 @@
             {% else %}
             <li class="skipped">
               <span class="summary-label">{{ field_spec.label }}</span>
-              <span class="summary-value">Не заполнено · <a href="{{ url_for('index', step=wizard_steps.index(step_data) + 1) }}">Добавить ответ</a></span>
+              <span class="summary-value">Не заполнено · <button type="submit" form="consultation-summary" name="edit_step" value="{{ edit_step }}">Добавить ответ</button></span>
             </li>
             {% endif %}
             {% endfor %}
@@ -135,21 +139,26 @@
       </div>
       {% endif %}
       <div class="summary-submit">
-        <form method="post">
+        <form method="post" id="consultation-summary">
           {{ form.hidden_tag() }}
           <input type="hidden" name="step" value="4">
           <button type="submit" name="action" value="final">Получить рекомендацию</button>
         </form>
       </div>
     </main>
-    {% elif wizard_action == "final" %}
+    {% elif wizard_action == "final" or recommendation_text %}
+    {% if not recommendation_image_url or not recommendation_image_alt %}
+      {% set fallback = recommendation_image_context(none) %}
+      {% set recommendation_image_url = fallback.recommendation_image_url %}
+      {% set recommendation_image_alt = fallback.recommendation_image_alt %}
+    {% endif %}
     <section class="result-layout" aria-live="polite">
       <article class="recommendation-card result-story">
         <figure class="recommendation-cover">
           <img
             class="recommendation-media"
-            src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
-            alt="Морской берег и горы в солнечный день"
+            src="{{ recommendation_image_url }}"
+            alt="{{ recommendation_image_alt }}"
           >
           <figcaption>Ваш следующий маршрут</figcaption>
         </figure>
@@ -159,6 +168,7 @@
           <p class="recommendation-copy">{{ recommendation_text }}</p>
         </div>
       </article>
+      {% if wizard_action == "final" %}
       <aside class="result-sidebar" aria-label="Сведения о рекомендации">
         {% if recommendation_extra %}
         <div class="recommendation-extra">
@@ -186,32 +196,16 @@
           <div class="explain-content">
             <h3>По вашим ответам</h3>
             <p>Система сопоставила параметры поездки с подходящими правилами подбора.</p>
-            <p>Найдено правил: {{ preview.matched_rules | length if preview else 'N/A' }}</p>
+            <p>Найдено правил: {{ matched_rule_count }}</p>
           </div>
         </details>
         <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
       </aside>
-    </section>
-    {% elif recommendation_text %}
-    <section class="result-layout" aria-live="polite">
-      <article class="recommendation-card result-story">
-        <figure class="recommendation-cover">
-          <img
-            class="recommendation-media"
-            src="{{ url_for('static', filename='images/recommendation-cover.svg') }}"
-            alt="Морской берег и горы в солнечный день"
-          >
-          <figcaption>Ваш следующий маршрут</figcaption>
-        </figure>
-        <div class="recommendation-body">
-          <p class="result-eyebrow">Подбор для вашей поездки</p>
-          <h1>Рекомендация</h1>
-          <p class="recommendation-copy">{{ recommendation_text }}</p>
-        </div>
-      </article>
+      {% else %}
       <aside class="result-sidebar" aria-label="Действия">
         <a class="new-consultation-btn" href="{{ url_for('index') }}">Новая консультация</a>
       </aside>
+      {% endif %}
     </section>
     {% else %}
     <main class="form-panel">

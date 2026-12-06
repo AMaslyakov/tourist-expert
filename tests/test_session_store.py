@@ -26,6 +26,17 @@ class SessionStoreTests(unittest.TestCase):
             loaded = json.loads(file_path.read_text(encoding="utf-8"))
             self.assertEqual(loaded["recommendation"], "Тестовая рекомендация")
             self.assertEqual(loaded["input"]["departure_city"], "Екатеринбург")
+            self.assertIsNone(loaded["image_category"])
+
+    def test_saving_preserves_legacy_session_without_image_category(self) -> None:
+        legacy = {"recommendation": "Экскурсия по городу", "recommendation_extra": None}
+        with tempfile.TemporaryDirectory() as temp_dir:
+            directory = Path(temp_dir)
+            legacy_path = directory / "consultation_legacy.json"
+            legacy_path.write_text(json.dumps(legacy, ensure_ascii=False), encoding="utf-8")
+            with patch("app.session_store.get_consultation_dir", return_value=directory):
+                save_consultation_session({**legacy, "image_category": "city"})
+            self.assertEqual(json.loads(legacy_path.read_text(encoding="utf-8")), legacy)
 
 
 if __name__ == "__main__":
