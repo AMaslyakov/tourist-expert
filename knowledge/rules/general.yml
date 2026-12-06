@@ -1,0 +1,979 @@
+- name: active-general
+  priority: 244
+  recommendation: 'Активный формат поездки с походами или спортом: например, Алтай,
+    Карелия, Хибины'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: active
+- name: active-short-budget
+  priority: 310
+  recommendation: 'Активный короткий тур по России или соседним направлениям: например,
+    Алтай, Адыгея, Карелия, Урал'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: active
+  - slot: budget_rub
+    op: lt
+    value: 100000
+  - slot: trip_days
+    op: lte
+    value: 7
+- name: active-visa-free-short
+  priority: 312
+  recommendation: 'Активный безвизовый тур с друзьями: трекинг, рафтинг, горы: например,
+    Армения, Грузия, Абхазия'
+  conditions:
+  - slot: climate
+    op: eq
+    value: warm
+  - slot: travel_type
+    op: eq
+    value: active
+  - slot: budget_rub
+    op: lt
+    value: 80000
+  - slot: trip_days
+    op: gte
+    value: 4
+  - slot: trip_days
+    op: lte
+    value: 7
+  - slot: companions
+    op: eq
+    value: friends
+  - slot: service_level
+    op: eq
+    value: economy
+  - slot: visa_mode
+    op: eq
+    value: visa_free_only
+  - slot: insurance
+    op: eq
+    value: 'no'
+- name: budget-weekend-domestic
+  priority: 295
+  recommendation: 'Недорогая поездка на выходные по России с простой логистикой: например,
+    Псков, Калуга, Ярославль'
+  conditions:
+  - slot: budget_rub
+    op: lt
+    value: 50000
+  - slot: trip_days
+    op: lte
+    value: 3
+- name: business-general
+  priority: 250
+  recommendation: 'Деловой формат поездки с проживанием в удобной локации: например,
+    Москва, Санкт-Петербург, Екатеринбург'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: business
+- name: business-long-economy
+  priority: 311
+  recommendation: 'Длительная деловая поездка с минимальными расходами: хостелы, коворкинги,
+    трансферы: например, Минск, Казань, Екатеринбург'
+  conditions:
+  - slot: season
+    op: eq
+    value: autumn
+  - slot: travel_type
+    op: eq
+    value: business
+  - slot: budget_rub
+    op: gte
+    value: 50000
+  - slot: budget_rub
+    op: lt
+    value: 80000
+  - slot: trip_days
+    op: gte
+    value: 6
+  - slot: trip_days
+    op: lte
+    value: 10
+  - slot: companions
+    op: eq
+    value: solo
+  - slot: service_level
+    op: eq
+    value: economy
+- name: business-premium-city
+  priority: 335
+  recommendation: 'Деловая поездка в крупный город с центральным отелем и премиальным
+    сервисом: например, Москва, Шанхай, Сингапур'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: business
+  - slot: service_level
+    op: eq
+    value: premium
+  - slot: budget_rub
+    op: gte
+    value: 90000
+- name: business-short-standard
+  priority: 291
+  recommendation: 'Короткая деловая поездка с четким графиком и удобным размещением:
+    например, Минск, Екатеринбург, Ростов-на-Дону'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: business
+  - slot: trip_days
+    op: lte
+    value: 4
+- name: cold-adventure-friends
+  priority: 317
+  recommendation: 'Зимнее приключение с друзьями с высоким бюджетом: например, Норвегия
+    (фьорды), Исландия, Аляска'
+  conditions:
+  - slot: climate
+    op: eq
+    value: cold
+  - slot: travel_type
+    op: eq
+    value: active
+  - slot: budget_rub
+    op: gte
+    value: 120000
+  - slot: trip_days
+    op: gte
+    value: 10
+  - slot: companions
+    op: eq
+    value: friends
+  - slot: insurance
+    op: eq
+    value: 'yes'
+- name: cold-short-culture
+  priority: 279
+  recommendation: 'Короткая культурная поездка в холодный сезон без сложной логистики:
+    например, Архангельск, Псков, Великий Новгород'
+  conditions:
+  - slot: climate
+    op: eq
+    value: cold
+  - slot: travel_type
+    op: eq
+    value: culture
+  - slot: trip_days
+    op: lte
+    value: 4
+- name: cold-winter-relax
+  priority: 282
+  recommendation: 'Спокойный зимний отдых в холодном климате: спа, термы или северные
+    отели: например, Хибины, Карелия, Лапландия'
+  conditions:
+  - slot: climate
+    op: eq
+    value: cold
+  - slot: season
+    op: eq
+    value: winter
+  - slot: travel_type
+    op: eq
+    value: relax
+- name: couple-autumn-culture
+  priority: 328
+  recommendation: 'Романтический культурный тур по городам для пары в бархатный сезон:
+    например, Прага, Будапешт, Вена'
+  conditions:
+  - slot: companions
+    op: eq
+    value: couple
+  - slot: season
+    op: eq
+    value: autumn
+  - slot: travel_type
+    op: eq
+    value: culture
+- name: couple-relax-premium
+  priority: 286
+  recommendation: 'Премиальный романтический отдых для пары с акцентом на комфорт
+    и приватность: например, Баку, Мальдивы, Шри-Ланка'
+  conditions:
+  - slot: companions
+    op: eq
+    value: couple
+  - slot: travel_type
+    op: eq
+    value: relax
+  - slot: service_level
+    op: eq
+    value: premium
+- name: culture-budget-solo
+  priority: 315
+  recommendation: 'Бюджетный музейный тур для одного: недорогое жильё, входные билеты:
+    например, Псков, Смоленск, Рязань'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: culture
+  - slot: budget_rub
+    op: gte
+    value: 30000
+  - slot: budget_rub
+    op: lt
+    value: 60000
+  - slot: trip_days
+    op: gte
+    value: 4
+  - slot: trip_days
+    op: lte
+    value: 6
+  - slot: companions
+    op: eq
+    value: solo
+  - slot: service_level
+    op: eq
+    value: economy
+  - slot: hobby
+    op: eq
+    value: museum
+- name: culture-general
+  priority: 246
+  recommendation: 'Культурно-познавательная поездка с экскурсиями: например, Золотое
+    кольцо, Санкт-Петербург, Прага'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: culture
+- name: culture-short-citybreak
+  priority: 294
+  recommendation: 'Короткий культурный тур по городам с музеями, экскурсиями и вечерними
+    прогулками: например, Казань, Калининград, Нижний Новгород'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: culture
+  - slot: trip_days
+    op: lte
+    value: 5
+- name: dance-culture-festival
+  priority: 331
+  recommendation: 'Культурная поездка на фестивали и танцевальные мероприятия: например,
+    Аргентина (танго), Испания (фламенко), Бразилия (самба)'
+  conditions:
+  - slot: hobby
+    op: eq
+    value: dance
+  - slot: travel_type
+    op: eq
+    value: culture
+- name: eco-budget-trail
+  priority: 290
+  recommendation: 'Бюджетный экотур с природными маршрутами и базовой инфраструктурой:
+    например, Воронежский заповедник, Калужские засеки, Угра'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: eco
+  - slot: budget_rub
+    op: lt
+    value: 90000
+- name: eco-general
+  priority: 249
+  recommendation: 'Экологический тур с природными локациями: например, Алтай, Карелия,
+    Байкал'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: eco
+- name: eco-spring-hike
+  priority: 333
+  recommendation: 'Весенний экотур с пешими маршрутами, национальными парками и умеренной
+    нагрузкой: например, Сочи, Алтай, Карелия'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: eco
+  - slot: season
+    op: eq
+    value: spring
+  - slot: hobby
+    op: eq
+    value: hiking
+- name: education-food-workshop
+  priority: 332
+  recommendation: 'Обучающий гастрономический тур с мастер-классами и дегустациями:
+    например, Италия, Франция, Грузия'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: education
+  - slot: hobby
+    op: eq
+    value: food
+- name: education-general
+  priority: 248
+  recommendation: 'Обучающий тур с курсами или мастер-классами: например, Италия (кулинария),
+    Франция (язык), Индия (йога)'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: education
+- name: family-culture-schoolbreak
+  priority: 284
+  recommendation: 'Короткая семейная культурная поездка на неделю: например, Москва,
+    Санкт-Петербург, Казань'
+  conditions:
+  - slot: companions
+    op: eq
+    value: family
+  - slot: travel_type
+    op: eq
+    value: culture
+  - slot: trip_days
+    op: lte
+    value: 7
+- name: family-health-insured
+  priority: 336
+  recommendation: 'Семейная оздоровительная программа в санаторном формате: например,
+    Кавминводы, Белокуриха, санатории Крыма'
+  conditions:
+  - slot: companions
+    op: eq
+    value: family
+  - slot: travel_type
+    op: eq
+    value: health
+  - slot: insurance
+    op: eq
+    value: 'yes'
+- name: family-mild-climate
+  priority: 305
+  recommendation: 'Семейный отдых в умеренном климате с короткими переездами: например,
+    Суздаль, Казань, Псков'
+  conditions:
+  - slot: companions
+    op: eq
+    value: family
+  - slot: climate
+    op: eq
+    value: mild
+- name: family-relax-tour
+  priority: 260
+  recommendation: 'Спокойный семейный отдых с понятной логистикой: например, Анапа,
+    Суздаль, Карелия'
+  conditions:
+  - slot: companions
+    op: eq
+    value: family
+  - slot: travel_type
+    op: eq
+    value: relax
+- name: family-roadtrip-mild
+  priority: 314
+  recommendation: 'Семейное автопутешествие по умеренному климату: например, Золотое
+    кольцо, Карелия, Алтай на машине'
+  conditions:
+  - slot: climate
+    op: eq
+    value: mild
+  - slot: season
+    op: eq
+    value: summer
+  - slot: travel_type
+    op: eq
+    value: mixed
+  - slot: budget_rub
+    op: gte
+    value: 50000
+  - slot: budget_rub
+    op: lt
+    value: 90000
+  - slot: trip_days
+    op: gte
+    value: 7
+  - slot: trip_days
+    op: lte
+    value: 9
+  - slot: companions
+    op: eq
+    value: family
+  - slot: service_level
+    op: eq
+    value: economy
+  - slot: insurance
+    op: eq
+    value: 'no'
+- name: friends-active-tour
+  priority: 259
+  recommendation: 'Активная поездка для друзей: спорт, прогулки и насыщенная программа:
+    например, Алтай, Карелия, Шерегеш'
+  conditions:
+  - slot: companions
+    op: eq
+    value: friends
+  - slot: travel_type
+    op: eq
+    value: active
+- name: friends-budget-roadtrip
+  priority: 285
+  recommendation: 'Бюджетное дорожное путешествие или насыщенный маршрут для компании
+    друзей: например, Золотое кольцо, Крым на машине, Кавказ'
+  conditions:
+  - slot: companions
+    op: eq
+    value: friends
+  - slot: budget_rub
+    op: lt
+    value: 90000
+- name: friends-winter-sport
+  priority: 327
+  recommendation: 'Активный зимний тур для компании друзей со спортом и насыщенным
+    досугом: например, Шерегеш, Домбай, Красноярские столбы'
+  conditions:
+  - slot: companions
+    op: eq
+    value: friends
+  - slot: season
+    op: eq
+    value: winter
+  - slot: travel_type
+    op: eq
+    value: active
+- name: health-general
+  priority: 247
+  recommendation: 'Оздоровительный отдых с восстановительными процедурами: например,
+    Кисловодск, Мертвое море, Карловы Вары'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: health
+- name: health-premium-spring
+  priority: 313
+  recommendation: 'Весеннее оздоровление для пары с премиум-сервисом: например, Карловы
+    Вары, Мертвое море, Италия (термы)'
+  conditions:
+  - slot: climate
+    op: eq
+    value: mild
+  - slot: season
+    op: eq
+    value: spring
+  - slot: travel_type
+    op: eq
+    value: health
+  - slot: budget_rub
+    op: gte
+    value: 100000
+  - slot: trip_days
+    op: gte
+    value: 7
+  - slot: trip_days
+    op: lte
+    value: 10
+  - slot: companions
+    op: eq
+    value: couple
+  - slot: service_level
+    op: eq
+    value: premium
+  - slot: insurance
+    op: eq
+    value: 'yes'
+- name: health-short-retreat
+  priority: 292
+  recommendation: 'Короткая оздоровительная поездка с восстановительным режимом: например,
+    Кисловодск, Ессентуки, санатории Подмосковья'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: health
+  - slot: trip_days
+    op: lte
+    value: 8
+- name: hiking-winter-adventure
+  priority: 329
+  recommendation: 'Зимний приключенческий маршрут с треккингом и сопровождением инструкторов:
+    например, Хибины, Камчатка, Урал'
+  conditions:
+  - slot: hobby
+    op: eq
+    value: hiking
+  - slot: season
+    op: eq
+    value: winter
+  - slot: travel_type
+    op: eq
+    value: active
+- name: hobby-food-gastro
+  priority: 271
+  recommendation: 'Гастрономическая поездка с рынками, дегустациями и локальной кухней:
+    например, Италия, Франция, Грузия'
+  conditions:
+  - slot: hobby
+    op: eq
+    value: food
+- name: hobby-hiking-eco
+  priority: 272
+  recommendation: 'Природный маршрут с треккингом и умеренной физической нагрузкой:
+    например, экотропы Сочи, Алтай, Карелия'
+  conditions:
+  - slot: hobby
+    op: eq
+    value: hiking
+  - slot: travel_type
+    op: eq
+    value: eco
+- name: hobby-museum-city
+  priority: 270
+  recommendation: 'Городская экскурсионная поездка с музеями и историческими центрами:
+    например, Санкт-Петербург, Москва, Рим'
+  conditions:
+  - slot: hobby
+    op: eq
+    value: museum
+- name: insurance-health-therapy
+  priority: 276
+  recommendation: 'Оздоровительная поездка с медицинским блоком: страховка делает
+    формат безопаснее: например, Мертвое море, Карловы Вары, Кисловодск'
+  conditions:
+  - slot: insurance
+    op: eq
+    value: 'yes'
+  - slot: travel_type
+    op: eq
+    value: health
+- name: long-active-expedition
+  priority: 287
+  recommendation: 'Активное путешествие или экспедиционный маршрут: например, Камчатка,
+    Байкал, Горный Алтай'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: active
+  - slot: trip_days
+    op: gte
+    value: 12
+  - slot: budget_rub
+    op: gte
+    value: 110000
+- name: long-culture-grand-tour
+  priority: 288
+  recommendation: 'Длинный экскурсионный маршрут по нескольким городам с насыщенной
+    программой: например, Золотое кольцо, Узбекистан, Европа на поезде'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: culture
+  - slot: trip_days
+    op: gte
+    value: 10
+  - slot: budget_rub
+    op: gte
+    value: 90000
+- name: mild-spring-city
+  priority: 281
+  recommendation: 'Весенний маршрут в умеренном климате: прогулки, экскурсии и легкая
+    городская программа: например, Будапешт, Прага, Калининград'
+  conditions:
+  - slot: climate
+    op: eq
+    value: mild
+  - slot: season
+    op: eq
+    value: spring
+- name: mixed-family-culture
+  priority: 310
+  recommendation: 'Семейный микс: половина дня экскурсии, половина — отдых: например,
+    Казань, Суздаль, Калининград'
+  conditions:
+  - slot: climate
+    op: eq
+    value: mild
+  - slot: travel_type
+    op: eq
+    value: mixed
+  - slot: trip_days
+    op: gte
+    value: 5
+  - slot: trip_days
+    op: lte
+    value: 8
+  - slot: companions
+    op: eq
+    value: family
+  - slot: service_level
+    op: eq
+    value: standard
+  - slot: hobby
+    op: eq
+    value: museum
+- name: mixed-general
+  priority: 243
+  recommendation: 'Смешанный формат путешествия: баланс отдыха и экскурсий: например,
+    Сочи, Крым, Казань'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: mixed
+- name: mixed-week-combo
+  priority: 289
+  recommendation: 'Комбинированный тур на неделю: часть программы спокойная, часть
+    активная или экскурсионная: например, Сочи, Крым, Алтай'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: mixed
+  - slot: trip_days
+    op: gte
+    value: 7
+  - slot: trip_days
+    op: lte
+    value: 10
+- name: museum-culture-grand-tour
+  priority: 330
+  recommendation: 'Насыщенный музейно-экскурсионный маршрут по нескольким городам:
+    например, Париж, Версаль, Санкт-Петербург, Рим'
+  conditions:
+  - slot: hobby
+    op: eq
+    value: museum
+  - slot: travel_type
+    op: eq
+    value: culture
+  - slot: budget_rub
+    op: gte
+    value: 85000
+- name: no-insurance-active-safe
+  priority: 325
+  recommendation: 'Безопасный активный маршрут внутри страны без экстремальных нагрузок:
+    например, Подмосковье, Ленобласть, Карелия'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: active
+  - slot: insurance
+    op: eq
+    value: 'no'
+- name: no-insurance-cold-safe
+  priority: 324
+  recommendation: 'Короткая спокойная поездка без удаленных локаций: например, Кижи,
+    Великий Устюг, Суздаль'
+  conditions:
+  - slot: climate
+    op: eq
+    value: cold
+  - slot: insurance
+    op: eq
+    value: 'no'
+- name: premium-visa-ready-relax
+  priority: 323
+  recommendation: 'Комфортный зарубежный отпуск с визой и высоким сервисом: например,
+    Шри-Ланка, Маврикий, Италия, Франция'
+  conditions:
+  - slot: visa_mode
+    op: eq
+    value: visa_ready
+  - slot: travel_type
+    op: eq
+    value: relax
+  - slot: service_level
+    op: eq
+    value: premium
+- name: relax-general
+  priority: 245
+  recommendation: 'Спокойный отдых с комфортным размещением: например, Анапа, Геленджик,
+    Крым'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: relax
+- name: relax-long-visa
+  priority: 316
+  recommendation: 'Долгий расслабленный отпуск с визой и высоким сервисом: например,
+    Таиланд (Пхукет), Вьетнам (Нячанг), Доминикана'
+  conditions:
+  - slot: climate
+    op: eq
+    value: warm
+  - slot: travel_type
+    op: eq
+    value: relax
+  - slot: budget_rub
+    op: gte
+    value: 150000
+  - slot: trip_days
+    op: gte
+    value: 14
+  - slot: service_level
+    op: eq
+    value: premium
+  - slot: visa_mode
+    op: eq
+    value: visa_ready
+  - slot: insurance
+    op: eq
+    value: 'yes'
+- name: relax-medium-resort
+  priority: 293
+  recommendation: 'Стандартный курортный отдых средней длительности: например, Анапа,
+    Геленджик, Южный берег Крыма'
+  conditions:
+  - slot: travel_type
+    op: eq
+    value: relax
+  - slot: budget_rub
+    op: gte
+    value: 70000
+  - slot: budget_rub
+    op: lt
+    value: 130000
+  - slot: trip_days
+    op: gte
+    value: 5
+  - slot: trip_days
+    op: lte
+    value: 10
+- name: service-economy-domestic
+  priority: 274
+  recommendation: 'Экономичный маршрут внутри страны с упором на цену и базовый набор
+    услуг: например, частный сектор в Анапе, хостелы в Золотом кольце'
+  conditions:
+  - slot: service_level
+    op: eq
+    value: economy
+  - slot: budget_rub
+    op: lt
+    value: 80000
+- name: service-premium-comfort
+  priority: 275
+  recommendation: 'Комфортная поездка с премиальным сервисом и повышенным уровнем
+    удобства: например, Дубай, Сингапур, Майами'
+  conditions:
+  - slot: service_level
+    op: eq
+    value: premium
+  - slot: budget_rub
+    op: gte
+    value: 120000
+- name: service-standard-culture
+  priority: 273
+  recommendation: 'Культурный тур стандартного уровня: без излишней роскоши, но с
+    комфортным размещением: например, туры по Золотому кольцу, Псков, Рязань'
+  conditions:
+  - slot: service_level
+    op: eq
+    value: standard
+  - slot: travel_type
+    op: eq
+    value: culture
+- name: solo-active-adventure
+  priority: 326
+  recommendation: 'Путешествие с активной программой и присоединением к организованным
+    маршрутам: например, Килиманджаро, Алтай, Карелия'
+  conditions:
+  - slot: companions
+    op: eq
+    value: solo
+  - slot: travel_type
+    op: eq
+    value: active
+  - slot: trip_days
+    op: gte
+    value: 6
+- name: solo-eco-winter
+  priority: 309
+  recommendation: 'Зимний эко-тур в одиночку с возможным гидом: например, Хибины,
+    Байкал (лёд), Карелия'
+  conditions:
+  - slot: climate
+    op: eq
+    value: cold
+  - slot: season
+    op: eq
+    value: winter
+  - slot: travel_type
+    op: eq
+    value: eco
+  - slot: budget_rub
+    op: gte
+    value: 60000
+  - slot: budget_rub
+    op: lt
+    value: 100000
+  - slot: trip_days
+    op: gte
+    value: 5
+  - slot: trip_days
+    op: lte
+    value: 7
+  - slot: companions
+    op: eq
+    value: solo
+  - slot: service_level
+    op: eq
+    value: standard
+  - slot: hobby
+    op: eq
+    value: hiking
+  - slot: insurance
+    op: eq
+    value: 'yes'
+- name: summer-active-family
+  priority: 320
+  recommendation: 'Активный семейный отдых летом в тёплом климате: аквапарки, батуты,
+    прогулки: например, Сочи, Турция, Кипр'
+  conditions:
+  - slot: climate
+    op: eq
+    value: warm
+  - slot: season
+    op: eq
+    value: summer
+  - slot: travel_type
+    op: eq
+    value: active
+  - slot: companions
+    op: eq
+    value: family
+- name: summer-family-beach
+  priority: 338
+  recommendation: 'Семейный летний пляжный отдых с лёгким графиком и короткими переездами:
+    например, Турция, Болгария, Крым'
+  conditions:
+  - slot: season
+    op: eq
+    value: summer
+  - slot: climate
+    op: eq
+    value: warm
+  - slot: companions
+    op: eq
+    value: family
+- name: visa-free-business-quick
+  priority: 277
+  recommendation: 'Быстрая безвизовая деловая поездка с минимальными рисками: например,
+    Ереван, Белград, Тбилиси'
+  conditions:
+  - slot: visa_mode
+    op: eq
+    value: visa_free_only
+  - slot: travel_type
+    op: eq
+    value: business
+  - slot: trip_days
+    op: lte
+    value: 5
+- name: visa-free-family-sea
+  priority: 334
+  recommendation: 'Теплое семейное направление без визы с простой логистикой и морским
+    отдыхом: например, Сочи, Китай'
+  conditions:
+  - slot: visa_mode
+    op: eq
+    value: visa_free_only
+  - slot: companions
+    op: eq
+    value: family
+  - slot: climate
+    op: eq
+    value: warm
+- name: visa-free-short-trip
+  priority: 278
+  recommendation: 'Короткое безвизовое направление, чтобы не тратить время на документы:
+    например, Китай, Армения, Беларусь'
+  conditions:
+  - slot: visa_mode
+    op: eq
+    value: visa_free_only
+  - slot: trip_days
+    op: lte
+    value: 7
+- name: warm-autumn-gastro
+  priority: 280
+  recommendation: 'Теплый осенний гастрономический тур с рынками и локальными дегустациями:
+    например, Италия, Грузия, Турция'
+  conditions:
+  - slot: climate
+    op: eq
+    value: warm
+  - slot: season
+    op: eq
+    value: autumn
+  - slot: hobby
+    op: eq
+    value: food
+- name: warm-eco-solo
+  priority: 318
+  recommendation: 'Тёплый эко-маршрут для одного: трекинг, леса, вулканы: например,
+    Канарские острова, Мадейра, Тенерифе'
+  conditions:
+  - slot: climate
+    op: eq
+    value: warm
+  - slot: travel_type
+    op: eq
+    value: eco
+  - slot: companions
+    op: eq
+    value: solo
+  - slot: hobby
+    op: eq
+    value: hiking
+- name: warm-relax-premium
+  priority: 340
+  recommendation: 'Пляжный отдых в теплой стране с повышенным уровнем комфорта: например,
+    Мальдивы, Сейшелы, ОАЭ'
+  conditions:
+  - slot: climate
+    op: eq
+    value: warm
+  - slot: travel_type
+    op: eq
+    value: relax
+  - slot: budget_rub
+    op: gte
+    value: 100000
+- name: warm-summer-beach
+  priority: 283
+  recommendation: 'Летний морской отдых в теплом климате: например, Средиземноморье,
+    Турция, Анапа'
+  conditions:
+  - slot: climate
+    op: eq
+    value: warm
+  - slot: season
+    op: eq
+    value: summer
+- name: winter-active-ski
+  priority: 337
+  recommendation: 'Зимний активный тур с горнолыжным курортом или снежными маршрутами:
+    например, Альпы, Хибины, Шерегеш'
+  conditions:
+  - slot: season
+    op: eq
+    value: winter
+  - slot: climate
+    op: eq
+    value: cold
+  - slot: travel_type
+    op: eq
+    value: active
+- name: winter-culture-couple
+  priority: 319
+  recommendation: 'Романтический зимний тур с музеями и уютными кафе: например, Санкт-Петербург,
+    Прага, Вена'
+  conditions:
+  - slot: climate
+    op: eq
+    value: cold
+  - slot: season
+    op: eq
+    value: winter
+  - slot: travel_type
+    op: eq
+    value: culture
+  - slot: companions
+    op: eq
+    value: couple
+- name: default-recommendation
+  priority: -1000
+  recommendation: Рекомендуется универсальный экскурсионный отдых по вашему бюджету
+    и срокам.
+  conditions: []
