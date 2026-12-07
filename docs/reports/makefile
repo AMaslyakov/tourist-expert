@@ -1,7 +1,7 @@
-SOURCE = report.typ
+SOURCE = src/report.typ
 PDF = report.pdf
 VIEWER = epdfview
-FINISH_FILE = Практикум_3_Команда_7_Отчет.pdf
+FINISH_FILE = Практикум_4_Команда_7_Отчет.pdf
 
 all: pdf
 
