@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from inspect import Parameter, Signature
+from pathlib import Path
 from time import perf_counter
 from typing import TYPE_CHECKING, Any, Callable, Literal, Mapping, get_args
 
@@ -1511,7 +1512,7 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
 
     @_register_rule(
         name="mixed-family-culture",
-        priority=310,
+        priority=308,
         image_category="city",
         recommendation=(
             "Семейный микс: половина дня экскурсии, половина — отдых: "
@@ -1584,7 +1585,11 @@ class _CodeTravelExpertEngine(_TravelExpertEngine):
 class TravelRuleEngine:
     """Rule engine based on experta with forward and backward explain output."""
 
-    def __init__(self, *, engine_class: type[_TravelExpertEngine] = _CodeTravelExpertEngine) -> None:
+    def __init__(
+        self,
+        *,
+        engine_class: type[_TravelExpertEngine] = _TravelExpertEngine,
+    ) -> None:
         self.engine = engine_class()
         self.fact_types = {
             spec.fact_slot: spec.field_type
@@ -2072,6 +2077,53 @@ def _build_slot_test(slot: str, conditions: list[ConditionSpec]) -> TEST:
 
 
 def init_rule_engine(app: "Flask") -> TravelRuleEngine:
-    engine = TravelRuleEngine()
+    engine = build_production_rule_engine()
     app.extensions["expert_engine"] = engine
     return engine
+
+
+def build_production_rule_engine() -> TravelRuleEngine:
+    """Build the application engine from its sole production YAML source."""
+    from app.rules_loader import load_rules
+
+    rules_path = (
+        Path(__file__).resolve().parents[1]
+        / "knowledge"
+        / "rules"
+        / "general.yml"
+    )
+    try:
+        exported_rules = load_rules(rules_path)
+        fallback_rules = [
+            rule for rule in exported_rules if rule.name == DEFAULT_RULE_NAME
+        ]
+        if len(fallback_rules) != 1:
+            raise ValueError(
+                f"ожидается ровно одна запись {DEFAULT_RULE_NAME!r}, "
+                f"найдено: {len(fallback_rules)}"
+            )
+
+        fallback = fallback_rules[0]
+        expected_fallback = Recommendation(text=DEFAULT_RECOMMENDATION)
+        if (
+            fallback.priority != _DEFAULT_RULE_PRIORITY
+            or fallback.recommendation != DEFAULT_RECOMMENDATION
+            or fallback.conditions
+            or fallback.recommendation_extra != expected_fallback
+        ):
+            raise ValueError(
+                f"запись {DEFAULT_RULE_NAME!r} должна иметь priority "
+                f"{_DEFAULT_RULE_PRIORITY}, recommendation DEFAULT_RECOMMENDATION, "
+                "пустые conditions и не содержать дополнительные поля"
+            )
+
+        subject_rules = [
+            rule for rule in exported_rules if rule.name != DEFAULT_RULE_NAME
+        ]
+        if not subject_rules:
+            raise ValueError("production-файл не содержит предметных правил")
+        return build_engine_from_metadata(subject_rules)
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(
+            f"Не удалось загрузить production-правила из '{rules_path}': {exc}"
+        ) from exc

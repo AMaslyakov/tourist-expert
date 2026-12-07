@@ -4,7 +4,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import mock_open, patch
 
-from app.rules import BackwardResult, EvaluationResult, RuleMetadata, TravelRuleEngine
+from app.rules import (
+    BackwardResult,
+    EvaluationResult,
+    RuleMetadata,
+    TravelRuleEngine,
+    build_production_rule_engine,
+)
 from app.rules_loader import load_rules
 
 
@@ -42,7 +48,7 @@ class RecommendationImageCategoryTests(unittest.TestCase):
 
 class RuleEngineTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.engine = TravelRuleEngine()
+        self.engine = build_production_rule_engine()
 
     def test_rules_count_is_not_empty(self) -> None:
         self.assertGreaterEqual(self.engine.rules_count(), 50)

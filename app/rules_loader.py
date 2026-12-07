@@ -24,9 +24,14 @@ def load_rules(path_or_dir: str | Path) -> list[RuleMetadata]:
     path = Path(path_or_dir)
     files = [path]
     if path.is_dir():
-        files = sorted(file for file in path.glob("*.yaml") if file.is_file())
+        files = sorted(
+            file
+            for pattern in ("*.yml", "*.yaml")
+            for file in path.glob(pattern)
+            if file.is_file()
+        )
         if not files:
-            raise ValueError(f"{path}: в каталоге нет файлов *.yaml")
+            raise ValueError(f"{path}: в каталоге нет файлов *.yml или *.yaml")
 
     entries = [entry for file in files for entry in _read_rules(file)]
     _validate_entries(entries)
