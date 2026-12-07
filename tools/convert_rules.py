@@ -49,6 +49,7 @@ def _rule_to_dict(metadata: Any, fact_slots: set[str]) -> dict[str, Any]:
     name = getattr(metadata, "name", None)
     priority = getattr(metadata, "priority", None)
     recommendation = getattr(metadata, "recommendation", None)
+    recommendation_extra = getattr(metadata, "recommendation_extra", None)
     conditions = getattr(metadata, "conditions", None)
 
     if not isinstance(name, str) or not name:
@@ -70,16 +71,42 @@ def _rule_to_dict(metadata: Any, fact_slots: set[str]) -> dict[str, Any]:
             )
         serialized_conditions.append(item)
 
+    serialized_recommendation: str | dict[str, Any] = recommendation
+    if recommendation_extra is not None:
+        extra_fields = (
+            "kind",
+            "destination",
+            "price_from",
+            "duration_days",
+            "source_url",
+            "image_category",
+        )
+        extra = {
+            field: getattr(recommendation_extra, field)
+            for field in extra_fields
+            if getattr(recommendation_extra, field, None) is not None
+        }
+        extra_text = getattr(recommendation_extra, "text", None)
+        if extra_text != recommendation:
+            fail(
+                f"Правило '{name}': recommendation_extra.text не совпадает "
+                "с recommendation"
+            )
+        if extra:
+            serialized_recommendation = {"text": recommendation, **extra}
+
     return {
         "name": name,
         "priority": priority,
-        "recommendation": recommendation,
+        "recommendation": serialized_recommendation,
         "conditions": serialized_conditions,
     }
 
 
 def _collect_source_metadata(rules_module: Any) -> list[Any]:
-    engine_class = rules_module._TravelExpertEngine
+    # The base engine only defines the fallback rule. Application rules are
+    # declared on _CodeTravelExpertEngine.
+    engine_class = rules_module._CodeTravelExpertEngine
 
     # Detect duplicate names before _collect_rule_metadata() puts entries in a
     # dict, where a duplicate key would otherwise silently overwrite a rule.
@@ -196,8 +223,19 @@ def _verify_export(
 
         if isinstance(actual["priority"], bool) or not isinstance(actual["priority"], int):
             fail(f"Правило '{name}': priority после чтения YAML имеет неверный тип")
-        if not isinstance(actual["recommendation"], str):
-            fail(f"Правило '{name}': recommendation после чтения YAML не является строкой")
+        actual_recommendation = actual["recommendation"]
+        if isinstance(actual_recommendation, str):
+            pass
+        elif (
+            isinstance(actual_recommendation, dict)
+            and isinstance(actual_recommendation.get("text"), str)
+        ):
+            pass
+        else:
+            fail(
+                f"Правило '{name}': recommendation после чтения YAML "
+                "должна быть строкой или объектом с текстовым полем text"
+            )
         if not isinstance(actual["conditions"], list):
             fail(f"Правило '{name}': conditions после чтения YAML не является списком")
 
