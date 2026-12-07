@@ -3,12 +3,12 @@ from __future__ import annotations
 import unittest
 
 from app.prototype_testing import build_prototype_testing_context
-from app.rules import TravelRuleEngine
+from app.rules import build_production_rule_engine
 
 
 class PrototypeTestingContextTests(unittest.TestCase):
     def test_context_contains_two_scenarios_and_thresholds(self) -> None:
-        context = build_prototype_testing_context(TravelRuleEngine())
+        context = build_prototype_testing_context(build_production_rule_engine())
 
         self.assertEqual(len(context["scenarios"]), 2)
         self.assertEqual(context["thresholds"]["steps"], 51)
@@ -29,7 +29,7 @@ class PrototypeTestingContextTests(unittest.TestCase):
         self.assertIn("average_backward_ms", context["performance"])
 
     def test_context_keeps_expected_selected_rules(self) -> None:
-        context = build_prototype_testing_context(TravelRuleEngine())
+        context = build_prototype_testing_context(build_production_rule_engine())
 
         selected_forward = {
             scenario["forward"]["selected_rule"]
